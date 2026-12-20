@@ -5,6 +5,8 @@ severity (1–4) of US traffic accidents with machine learning, trained on the K
 **US Accidents (2016–2023)** dataset. It comes with a web app that makes live predictions
 and shows the accident on a map and in 3D.
 
+📄 **Full documentation:** [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) (data preparation, models, results, API, limitations)
+
 ## Repository structure
 
 ```
@@ -18,6 +20,7 @@ US-Accident-Predictor/
 │   ├── Start App.command, Start App (Windows).bat
 │   └── requirements.txt
 ├── docs/
+│   ├── DOCUMENTATION.md                        # full project documentation
 │   └── US_Accident_Severity_Presentation.pptx  # project presentation
 └── data/                                       # put the Kaggle CSV here (not committed)
 ```
