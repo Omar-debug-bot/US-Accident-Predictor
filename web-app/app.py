@@ -1,7 +1,7 @@
 """
 US Accident Severity Prediction - Backend (Flask)
 
-Uses the model we trained in ai_organizedfinalll.ipynb:
+Uses the model we trained in us_accident_severity_prediction.ipynb:
     text = Street + City + State + Weather_Condition
     TfidfVectorizer(max_features=50_000) -> LogisticRegression()
 
@@ -48,7 +48,7 @@ SEVERITY_INFO = {
     4: {"label": "Severe", "description": "Most severe accident, very long delay or road closed."},
 }
 
-# ---- Numbers from our notebook (ai_organizedfinalll.ipynb) ----
+# ---- Numbers from our notebook (us_accident_severity_prediction.ipynb) ----
 PROJECT = {
     "rows": 100_000,          # pd.read_csv(..., nrows=100000)
     "columns": 46,

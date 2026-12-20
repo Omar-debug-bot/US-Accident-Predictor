@@ -9,7 +9,7 @@ Kaggle **US Accidents (2016–2023)** dataset.
 
 ## Project structure
 ```
-accident-predictor/
+web-app/
 ├── app.py                 # Flask backend (loads model, /api/predict)
 ├── area3d.py              # real buildings + streets for the 3D view
 ├── model/logistic_regression_model.pkl
@@ -69,6 +69,6 @@ streets and real 3D buildings (OpenStreetMap footprints + heights) within ~450 m
 location and the whole 3D place changes. Sidewalks, curbs, lane lines and street lamps are 3D, and 3D trees are planted wherever the
 satellite photo shows tree tops (in the photo's real colour). Buildings and trees between the
 camera and the crash are cut away.
-4. **How we built the model**: the steps from `ai_organizedfinalll.ipynb` (load, clean, split, TF-IDF, 4 models, save).
+4. **How we built the model**: the steps from `us_accident_severity_prediction.ipynb` (load, clean, split, TF-IDF, 4 models, save).
 
 To show the other models' accuracy, put the numbers in `PROJECT["models"]` in `app.py`.

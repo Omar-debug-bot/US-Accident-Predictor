@@ -5,10 +5,15 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Dataset (download from Kaggle: US Accidents 2016-2023)
+# Dataset (see data/README.md)
+data/*
+!data/README.md
 *.csv
 
-# Duplicate of accident-predictor/model/logistic_regression_model.pkl
+# Notebook output folder (the app uses web-app/model/)
+notebooks/models/
+
+# Duplicate of web-app/model/logistic_regression_model.pkl
 /logistic_regression_model.pkl
 
 # OS / editor / local tooling
