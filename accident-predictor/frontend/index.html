@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>US Car Accident Severity Prediction</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<link rel="stylesheet" href="style.css" />
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <div>
+      <h1>US Car Accident Severity Prediction</h1>
+      <p>AI course project · Kaggle <em>US Accidents (2016–2023)</em> · TF-IDF + Logistic Regression</p>
+    </div>
+    <div class="api" id="api"><span class="dot"></span><span id="apiText">Connecting…</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= PREDICT ================= -->
+  <section class="grid">
+    <div class="card">
+      <h2>Enter an accident</h2>
+      <p class="muted">The same 4 columns we used in the notebook.</p>
+      <form id="form" autocomplete="off">
+        <label>Street <input name="Street" placeholder="e.g. I-95 N" /></label>
+        <label>City <input name="City" placeholder="e.g. Miami" /></label>
+        <label>State <select name="State" id="state"><option value="">—</option></select></label>
+        <label>Weather_Condition <input name="Weather_Condition" list="weather" placeholder="e.g. Heavy Rain" />
+          <datalist id="weather"></datalist></label>
+        <button type="submit" id="btn">Predict severity</button>
+      </form>
+      <div class="examples">
+        Examples:
+        <button type="button" class="ex1" data-ex='{"Street":"Pemberton Rd","City":"Henrico","State":"VA","Weather_Condition":"Fair"}'><b>1</b> Henrico, VA · Fair</button>
+        <button type="button" class="ex2" data-ex='{"Street":"Richardson Rd","City":"Houston","State":"TX","Weather_Condition":"Fair"}'><b>2</b> Houston, TX · Fair</button>
+        <button type="button" class="ex3" data-ex='{"Street":"I-95 N","City":"Miami","State":"FL","Weather_Condition":"Heavy Rain"}'><b>3</b> Miami, FL · Heavy Rain</button>
+        <button type="button" class="ex4" data-ex='{"Street":"Andrews Place","City":"Moundsville","State":"WV","Weather_Condition":"Fair"}'><b>4</b> Moundsville, WV · Fair</button>
+      </div>
+      <p id="error" class="error" hidden></p>
+    </div>
+
+    <div class="card">
+      <h2>Prediction</h2>
+      <div id="empty" class="empty">Enter an accident and press <b>Predict severity</b>.</div>
+      <div id="out" hidden>
+        <div class="sev">
+          <div id="badge" class="badge"></div>
+          <div>
+            <div id="sevTitle" class="sevTitle"></div>
+            <div id="sevDesc" class="muted"></div>
+          </div>
+        </div>
+        <h3>Probability of each severity</h3>
+        <div id="bars"></div>
+        <h3>Words that influenced the prediction</h3>
+        <div id="words" class="words"></div>
+        <p class="muted small">Model input text: <code id="inputText"></code></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card view3d">
+    <div class="view3d-head">
+      <h2>Simulator</h2>
+      <span id="caption" class="muted">Drag to rotate</span>
+    </div>
+    <div class="sim">
+      <div class="map-wrap">
+        <div id="map" class="map"></div>
+        <div id="mapLabel" class="map-label">Where the accident is · press Predict</div>
+      </div>
+      <div id="crash" class="crash"></div>
+    </div>
+  </section>
+
+  <!-- ================= HOW WE BUILT IT ================= -->
+  <h2 class="section-title">How we built the model <span class="muted">(ai_organizedfinalll.ipynb)</span></h2>
+
+  <ol class="steps">
+    <li class="card">
+      <h3>Load the data</h3>
+      <p>The first <b id="rows">100,000</b> accidents from <code>US_Accidents_March23.csv</code>, <b id="cols">46</b> columns each.
+        The target is <code>Severity</code> (1 = least severe, 4 = most severe).</p>
+      <p class="muted small"><code>pd.read_csv("US_Accidents_March23.csv", nrows=100000)</code></p>
+      <div id="sevChart" class="hbars"></div>
+    </li>
+
+    <li class="card">
+      <h3>Clean the data</h3>
+      <p>Dropped columns we don't need: <span id="dropped" class="chips"></span></p>
+      <div id="missChart" class="hbars"></div>
+      <p>Checked for missing values, then removed the two columns that are mostly empty: <span id="emptyCols" class="chips"></span>.
+        Then filled the rest: text columns → most frequent value, number columns → median.</p>
+    </li>
+
+    <li class="card">
+      <h3>Split into train and test</h3>
+      <div class="split"><div style="flex:8">Train · <b id="train">80,000</b></div><div style="flex:2">Test · <b id="test">20,000</b></div></div>
+      <p class="muted small"><code>train_test_split(features, labels, test_size=0.2, random_state=42)</code></p>
+    </li>
+
+    <li class="card">
+      <h3>Turn the text into numbers (TF-IDF)</h3>
+      <p>We joined 4 columns into one text for each accident, then used <b>TF-IDF</b> to turn the words into numbers
+        (<code>TfidfVectorizer(max_features=50_000)</code>).</p>
+      <div class="flow">
+        <span>Street · City · State · Weather_Condition</span><i>→</i>
+        <span><code>"I-95 N Miami FL Heavy Rain"</code></span><i>→</i>
+        <span>TF-IDF vector</span><i>→</i>
+        <span>Model</span><i>→</i>
+        <span class="hl">Severity 1–4</span>
+      </div>
+    </li>
+
+    <li class="card">
+      <h3>Train and compare models</h3>
+      <p>All four models were trained on the same TF-IDF features and tested on the same test set.</p>
+      <table class="tbl" id="models"></table>
+      <p class="muted small"><b>Why is Macro F1 so low (about 0.45)?</b> Macro F1 counts each severity equally.
+        The models are good at the common severities (2 and 3) but rarely get the rare ones (1 and 4) right,
+        which pulls Macro F1 down. Weighted F1 counts by how common each severity is, so it stays high.</p>
+    </li>
+
+    <li class="card">
+      <h3>Save the model for this app</h3>
+      <p>We saved the Logistic Regression model and the TF-IDF vectorizer with <code>joblib</code>, so the app's backend
+        can load the model and use it for every prediction.</p>
+      <p class="muted small"><code>joblib.dump(lg, "models/logistic_regression_model.pkl")</code><br />
+        <code>joblib.dump(TFIDF_vectorizer, "models/tfidf_vectorizer.pkl")</code></p>
+    </li>
+
+    <li class="card result">
+      <h3>Result</h3>
+      <div class="results">
+        <div><div class="big" id="bestAcc">92.8%</div><p>best accuracy: <b id="bestName">Neural Network</b></p></div>
+        <div><div class="big" id="appAcc">90.8%</div><p>Logistic Regression, the model used in this app</p></div>
+      </div>
+    </li>
+  </ol>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

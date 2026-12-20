@@ -1,0 +1,17 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Dataset (download from Kaggle: US Accidents 2016-2023)
+*.csv
+
+# Duplicate of accident-predictor/model/logistic_regression_model.pkl
+/logistic_regression_model.pkl
+
+# OS / editor / local tooling
+.DS_Store
+.vscode/
+.claude/

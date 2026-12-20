@@ -1,0 +1,4 @@
+flask>=3.0
+joblib
+numpy
+scikit-learn==1.9.1
