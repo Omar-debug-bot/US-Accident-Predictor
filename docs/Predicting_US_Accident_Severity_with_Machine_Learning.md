@@ -1,4 +1,6 @@
-# US Accident Severity Predictor: Project Documentation
+# Predicting US Accident Severity with Machine Learning
+
+Project documentation. Slides: [Predicting_US_Accident_Severity_with_Machine_Learning.pptx](Predicting_US_Accident_Severity_with_Machine_Learning.pptx)
 
 Course: Introduction to Artificial Intelligence (Semester 4)
 
